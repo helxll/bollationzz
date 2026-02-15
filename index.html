@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bilal Valentine</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#ff8ad6;
+  font-family:Courier New, monospace;
+  overflow:hidden;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+.hidden{display:none;}
+
+#loading{
+  position:fixed;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:20px;
+  background:black;
+}
+
+#game{
+  width:100%;
+  height:100%;
+  position:relative;
+}
+
+h1{
+  text-align:center;
+  font-size:20px;
+  margin-top:20px;
+}
+
+.pixel-box{
+  position:absolute;
+  top:22%;
+  left:50%;
+  transform:translateX(-50%);
+  border:3px solid #ff4fc3;
+  padding:20px;
+  width:75%;
+  min-height:110px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  transition:all 0.4s ease;
+}
+
+/* Eggplant shape */
+.eggplant{
+  border-radius:60% 40% 60% 40% / 50% 60% 40% 50%;
+}
+
+/* Peach shape */
+.peach{
+  border-radius:50% 50% 45% 45% / 60% 60% 40% 40%;
+}
+
+.pet-area{
+  position:absolute;
+  left:8%;
+  bottom:18%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.pet{
+  font-size:65px;
+  margin:10px 0;
+  position:relative;
+}
+
+.pet-name{
+  font-size:12px;
+  margin-top:-8px;
+  margin-bottom:8px;
+}
+
+#airplane{
+  position:absolute;
+  right:8%;
+  bottom:25%;
+  font-size:75px;
+}
+
+.flying{
+  animation:flyAcross 1.2s linear forwards;
+}
+
+@keyframes flyAcross{
+  from{transform:translateX(-20vw);}
+  to{transform:translateX(20vw);}
+}
+
+.heart{
+  position:fixed;
+  animation:floatUp 4s linear infinite;
+  pointer-events:none;
+}
+
+@keyframes floatUp{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-10vh);opacity:0;}
+}
+
+.shake{
+  animation:shake 0.3s;
+}
+
+@keyframes shake{
+  0%{transform:translate(0,0);}
+  25%{transform:translate(4px,-4px);}
+  50%{transform:translate(-4px,4px);}
+  75%{transform:translate(4px,4px);}
+  100%{transform:translate(0,0);}
+}
+
+#hugButton{
+  background:#ff4fc3;
+  padding:16px 22px;
+  font-size:18px;
+  margin-top:10px;
+  border-radius:8px;
+}
+
+.hugGlow{box-shadow:0 0 25px #ff4fc3;}
+.screenHug{animation:hugWrap 1s ease forwards;}
+
+@keyframes hugWrap{
+  0%{background:black;}
+  50%{background:#2b001f;}
+  100%{background:black;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+  Loading Puppy Eyes for Bilal...
+</div>
+
+<div id="game" class="hidden">
+
+  <h1>BILAL: LONG DISTANCE MODE</h1>
+
+  <div class="pixel-box" id="content">
+    Drag Lucy to the airplane ✈️
+  </div>
+
+  <div class="pet-area">
+    <div class="pet" id="lucy">🐱</div>
+    <div class="pet-name">Lucy</div>
+
+    <div class="pet" id="cloo">🐶</div>
+    <div class="pet-name">Cloo</div>
+  </div>
+
+  <div id="airplane">✈️</div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  let stage = 0;
+  let expectedPet = "lucy";
+  let currentPet = null;
+  let hugTimer;
+
+  const loading = document.getElementById("loading");
+  const game = document.getElementById("game");
+  const content = document.getElementById("content");
+  const lucy = document.getElementById("lucy");
+  const cloo = document.getElementById("cloo");
+  const airplane = document.getElementById("airplane");
+
+  setTimeout(()=>{
+    loading.style.display="none";
+    game.classList.remove("hidden");
+  },1500);
+
+  /* Floating hearts */
+  setInterval(()=>{
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="💖";
+    heart.style.left=Math.random()*100+"vw";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),4000);
+  },800);
+
+  function enableDrag(pet,name){
+    pet.addEventListener("touchstart",()=>currentPet=name);
+
+    pet.addEventListener("touchend",(e)=>{
+      const rect = airplane.getBoundingClientRect();
+      const touch = e.changedTouches[0];
+
+      if(
+        touch.clientX > rect.left &&
+        touch.clientX < rect.right &&
+        touch.clientY > rect.top &&
+        touch.clientY < rect.bottom &&
+        name === expectedPet
+      ){
+        triggerFlight();
+        advanceStage();
+      }
+    });
+  }
+
+  enableDrag(lucy,"lucy");
+  enableDrag(cloo,"cloo");
+
+  function triggerFlight(){
+    airplane.classList.add("flying");
+    document.body.classList.add("shake");
+
+    setTimeout(()=>{
+      airplane.classList.remove("flying");
+      document.body.classList.remove("shake");
+    },1200);
+  }
+
+  function advanceStage(){
+    stage++;
+    content.classList.remove("eggplant","peach");
+
+    if(stage===1){
+      content.innerHTML="you’re so far but always on my mind";
+      expectedPet="cloo";
+    }
+
+    else if(stage===2){
+      content.innerHTML="congrats you’re the dumbest but I love you the mostest";
+      content.classList.add("eggplant");
+      expectedPet="lucy";
+    }
+
+    else if(stage===3){
+      content.innerHTML="oop, where’s your waist????";
+      content.classList.add("peach");
+      expectedPet="cloo";
+    }
+
+    else if(stage===4){
+      content.innerHTML=`
+        <h2>Happy Valentine’s habibi</h2>
+        <div id="hugButton">Press & Hold for Hug</div>
+      `;
+      lucy.style.display="none";
+      cloo.style.display="none";
+      airplane.style.display="none";
+
+      const hugButton=document.getElementById("hugButton");
+      hugButton.addEventListener("touchstart",startHug);
+      hugButton.addEventListener("touchend",endHug);
+    }
+  }
+
+  function startHug(){
+    content.classList.add("hugGlow");
+    document.body.classList.add("screenHug");
+
+    hugTimer=setTimeout(()=>{
+      content.innerHTML="I love you the mostest";
+    },1500);
+  }
+
+  function endHug(){
+    clearTimeout(hugTimer);
+    content.classList.remove("hugGlow");
+    document.body.classList.remove("screenHug");
+  }
+
+});
+</script>
+
+</body>
+</html>
